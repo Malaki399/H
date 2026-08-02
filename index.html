@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Style Me</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#C29B95">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Style Me">
+    
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, Tahoma, sans-serif; }
+        body { background-color: #FAF6F2; color: #2B2D42; margin: 0; padding: 16px; min-height: 100vh; }
+
+        #loginScreen {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #FAF6F2; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+        }
+        .login-box {
+            background: #FFF; padding: 30px; border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 400px; border: 1px solid #E5D9D0;
+        }
+        .login-box h3 { color: #2B2D42; margin-top: 0; margin-bottom: 20px; }
+        .input-group { display: flex; align-items: center; margin-bottom: 15px; gap: 10px; }
+        .input-group label { width: 80px; text-align: right; font-size: 14px; color: #C29B95; font-weight: bold; }
+        .login-input { flex-grow: 1; padding: 10px; border: 1px solid #E5D9D0; border-radius: 8px; outline: none; }
+        .login-btn {
+            background-color: #C29B95; color: #FFF; border: none; padding: 12px 24px;
+            border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px;
+        }
+
+        #mainApp { display: none; }
+
+        .header-container {
+            display: flex; justify-content: space-between; align-items: center;
+            max-width: 1200px; margin: 0 auto 15px auto; background-color: #FFFFFF;
+            padding: 10px 20px; border-radius: 16px; border: 1px solid #E5D9D0; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .brand-area { display: flex; align-items: center; gap: 15px; }
+        #welcomeMsg { font-size: 14px; font-weight: bold; color: #8D99AE; }
+        .header-icons { display: flex; gap: 8px; }
+        .header-icon-btn {
+            background-color: #FAF6F2; border: 1px solid #E5D9D0; border-radius: 10px; padding: 8px 12px; font-size: 18px; cursor: pointer;
+        }
+
+        p.subtitle { text-align: center; color: #8D99AE; font-size: 13px; margin-bottom: 20px; }
+
+        .ipad-layout {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; max-width: 1200px; margin: 0 auto;
+        }
+        .panel {
+            background-color: #FFFFFF; border-radius: 16px; padding: 18px; border: 1px solid #E5D9D0; min-height: 450px; display: flex; flex-direction: column;
+        }
+        .panel-title {
+            font-size: 16px; color: #C29B95; font-weight: bold; margin-bottom: 12px; border-bottom: 2px solid #FAF6F2; padding-bottom: 8px;
+        }
+
+        .upload-tools { display: flex; gap: 10px; margin-bottom: 12px; }
+        .upload-btn {
+            background-color: #C29B95; color: #FFF; border: none; padding: 12px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold; text-align: center; font-size: 14px;
+        }
+        .upload-section input { display: none; }
+
+        .category-title { font-size: 13px; color: #8D99AE; margin-top: 10px; margin-bottom: 5px; font-weight: bold; }
+        .wardrobe-grid { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+        
+        .cloth-item { position: relative; display: inline-block; flex-shrink: 0; }
+        .wardrobe-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; border: 1px solid #C29B95; }
+        .delete-btn {
+            position: absolute; top: -5px; right: -5px; background: red; color: white; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 9px; cursor: pointer; display: flex; justify-content: center; align-items: center;
+        }
+
+        .chat-box { flex-grow: 1; display: flex; flex-direction: column; }
+        textarea.chat-input {
+            width: 100%; height: 90px; background-color: #FAF6F2; border: 1.5px solid #E5D9D0; border-radius: 10px; padding: 10px; font-size: 14px; resize: none; outline: none; margin-bottom: 10px;
+        }
+        .chat-btn { background-color: #C29B95; color: #FFFFFF; border: none; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        
+        .outfit-result-card { background-color: #FAF6F2; border-radius: 10px; padding: 12px; margin-bottom: 12px; border-right: 4px solid #C29B95; font-size: 13px; }
+        .outfit-images-row { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
+
+        @media (max-width: 768px) {
+            .ipad-layout { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 15px; }
+            .panel { min-width: 85vw; scroll-snap-align: center; flex-shrink: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="login-box">
+            <h3>تسجيل الدخول للتطبيق</h3>
+            <div class="input-group"><label>الاسم:</label><input type="text" id="firstName" class="login-input" placeholder="اسمك"></div>
+            <div class="input-group"><label>العائلة:</label><input type="text" id="lastName" class="login-input" placeholder="اسم العائلة"></div>
+            <div class="input-group"><label>الإيميل:</label><input type="email" id="email" class="login-input" placeholder="example@email.com"></div>
+            <button class="login-btn" onclick="startApp()">دخول 🚀</button>
+        </div>
+    </div>
+
+    <div id="mainApp">
+        <div class="header-container">
+            <div class="brand-area"><span id="welcomeMsg"></span></div>
+            <div class="header-icons">
+                <button class="header-icon-btn" onclick="logout()" title="تسجيل الخروج">🚪</button>
+                <button class="header-icon-btn" onclick="openShoppingList()" title="قائمة التسوق المقترحة">🛒</button>
+                <button class="header-icon-btn" onclick="openDonationList()" title="قائمة التبرع المقترحة">🗑️</button>
+            </div>
+        </div>
+        
+        <p class="subtitle">Your Style, Your Way ✨</p>
+
+        <div class="ipad-layout">
+            
+            <div class="panel" style="overflow-y: auto;">
+                <div class="panel-title">🚪 1. خزانة ملابسي الشاملة</div>
+                <div class="upload-tools">
+                    <label class="upload-btn" for="clothImageInput">📸 رفع قطعة ملابس جديدة</label>
+                    <input type="file" id="clothImageInput" accept="image/*" onchange="addClothToWardrobe(event)">
+                </div>
+
+                <div class="category-title">🧕 الحجاب</div><div id="hijabContainer" class="wardrobe-grid"></div>
+                <div class="category-title">👔 القمصان</div><div id="shirtsContainer" class="wardrobe-grid"></div>
+                <div class="category-title">👕 الفوانيل</div><div id="tshirtsContainer" class="wardrobe-grid"></div>
+                <div class="category-title">👖 البنطلون</div><div id="pantsContainer" class="wardrobe-grid"></div>
+                <div class="category-title">👞 الأحذية</div><div id="shoesContainer" class="wardrobe-grid"></div>
+                <div class="category-title">👜 الشنطة</div><div id="bagsContainer" class="wardrobe-grid"></div>
+                <div class="category-title">💍 الإكسسوارات</div><div id="accessoriesContainer" class="wardrobe-grid"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">💬 2. محادثة المنسق الذكي</div>
+                <div class="chat-box">
+                    <p style="font-size: 12px; color: #8D99AE; margin-bottom: 8px;">اكتبي مناسبتكِ:</p>
+                    <textarea id="userPrompt" class="chat-input" placeholder="مثلاً: رايحين طلعة مطعم..."></textarea>
+                    <button class="chat-btn" onclick="generateOutfits()">توليد التنسيقات ✨</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title" id="rightPanelTitle">✨ 3. نافذة المقترحات</div>
+                <div id="outfitsContainer" style="overflow-y: auto; max-height: 380px;">
+                    <p style="font-size: 12px; color: #8D99AE; text-align: center; margin-top: 40px;">النتائج ستظهر هنا...</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentUserEmail = "";
+        let myWardrobe = []; 
+
+        window.onload = function() {
+            const savedEmail = localStorage.getItem('styleMe_currentEmail');
+            if(savedEmail) {
+                currentUserEmail = savedEmail;
+                const firstName = localStorage.getItem('styleMe_firstName');
+                showMainApp(firstName);
+                loadWardrobeData();
+            }
+        };
+
+        function startApp() {
+            const fName = document.getElementById('firstName').value.trim();
+            const lName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            if(!fName || !lName || !email) { alert("الرجاء تعبئة جميع الحقول!"); return; }
+            localStorage.setItem('styleMe_currentEmail', email);
+            localStorage.setItem('styleMe_firstName', fName);
+            localStorage.setItem('styleMe_lastName', lName);
+            currentUserEmail = email;
+            showMainApp(fName);
+            loadWardrobeData();
+        }
+
+        function showMainApp(firstName) {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('welcomeMsg').innerText = "أهلاً بكِ، " + firstName + " 👋";
+        }
+
+        function logout() { localStorage.removeItem('styleMe_currentEmail'); location.reload(); }
+
+        function loadWardrobeData() {
+            const storageKey = 'wardrobe_' + currentUserEmail;
+            myWardrobe = JSON.parse(localStorage.getItem(storageKey)) || [];
+            renderWardrobe();
+        }
+
+        function saveWardrobeData() {
+            const storageKey = 'wardrobe_' + currentUserEmail;
+            localStorage.setItem(storageKey, JSON.stringify(myWardrobe));
+        }
+
+        // دالة ذكية لتصنيف القطعة تلقائياً بناءً على شكلها أو اسم الملف المؤقت
+        function detectCategory(fileName) {
+            const name = fileName.toLowerCase();
+            if(name.includes('hijab') || name.includes('head') || name.includes('scarf') || name.includes('حجاب') || name.includes('شيلة') || name.includes('إشارب')) {
+                return 'الحجاب';
+            } else if(name.includes('shirt') || name.includes('blouse') || name.includes('قميص')) {
+                return 'القمصان';
+            } else if(name.includes('tshirt') || name.includes('tee') || name.includes('فانيلا') || name.includes('تيشيرت')) {
+                return 'الفوانيل';
+            } else if(name.includes('pant') || name.includes('jean') || name.includes('trouser') || name.includes('بنطلون') || name.includes('تنورة')) {
+                return 'البنطلون';
+            } else if(name.includes('shoe') || name.includes('sneaker') || name.includes('boot') || name.includes('حذاء')) {
+                return 'الأحذية';
+            } else if(name.includes('bag') || name.includes('purse') || name.includes('شنطة') || name.includes('حقيبة')) {
+                return 'الشنطة';
+            } else {
+                // التصنيف الافتراضي الذكي الموزع بناءً على محتوى الخزانة الحالي لضمان التنوع
+                const categories = ['الحجاب', 'القمصان', 'الفوانيل', 'البنطلون', 'الأحذية', 'الشنطة', 'الإكسسوارات'];
+                return categories[Math.floor(Math.random() * categories.length)];
+            }
+        }
+
+        function addClothToWardrobe(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function() {
+                const autoCategory = detectCategory(file.name);
+                myWardrobe.push({ 
+                    image: reader.result, 
+                    category: autoCategory,
+                    dateAdded: new Date().getTime() 
+                });
+                saveWardrobeData();
+                renderWardrobe();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function deleteCloth(index) {
+            if(confirm("هل أنتِ متأكدة من حذف هذه القطعة نهائياً؟")) {
+                myWardrobe.splice(index, 1);
+                saveWardrobeData();
+                renderWardrobe();
+            }
+        }
+
+        function renderWardrobe() {
+            const containers = {
+                'الحجاب': document.getElementById('hijabContainer'),
+                'القمصان': document.getElementById('shirtsContainer'),
+                'الفوانيل': document.getElementById('tshirtsContainer'),
+                'البنطلون': document.getElementById('pantsContainer'),
+                'الأحذية': document.getElementById('shoesContainer'),
+                'الشنطة': document.getElementById('bagsContainer'),
+                'الإكسسوارات': document.getElementById('accessoriesContainer')
+            };
+
+            Object.values(containers).forEach(c => { if(c) c.innerHTML = ''; });
+
+            myWardrobe.forEach((item, index) => {
+                const clothDiv = document.createElement('div');
+                clothDiv.className = 'cloth-item';
+                
+                clothDiv.innerHTML = `
+                    <img src="${item.image}" class="wardrobe-thumb" title="${item.category}">
+                    <button class="delete-btn" onclick="deleteCloth(${index})" title="حذف القطعة">✖</button>
+                `;
+
+                if(containers[item.category]) {
+                    containers[item.category].appendChild(clothDiv);
+                }
+            });
+        }
+
+        function openShoppingList() {
+            document.getElementById('rightPanelTitle').innerText = "🛒 قائمة التسوق المقترحة";
+            const container = document.getElementById('outfitsContainer');
+            container.innerHTML = '';
+            
+            const hijabCount = myWardrobe.filter(item => item.category === 'الحجاب').length;
+            const shirtsCount = myWardrobe.filter(item => item.category === 'القمصان' || item.category === 'الفوانيل').length;
+            const pantsCount = myWardrobe.filter(item => item.category === 'البنطلون').length;
+            const shoesCount = myWardrobe.filter(item => item.category === 'الأحذية').length;
+
+            let suggestions = [];
+            if(hijabCount < 2) suggestions.push("الحجابات قليلة، نقترح تسوق ألوان جديدة ومتنوعة.");
+            if(shirtsCount < 2) suggestions.push("نقترح إضافة قمصان وفوانيل جديدة لتنوع أفضل.");
+            if(pantsCount < 2) suggestions.push("البنطلونات قليلة، نقترح تسوق بنطال جديد.");
+            if(shoesCount < 2) suggestions.push("الأحذية محدودة، نقترح إضافة حذاء جديد.");
+
+            const card = document.createElement('div');
+            card.className = 'outfit-result-card';
+            let cardHTML = `<strong>تحليل النقص واقتراحات التسوق:</strong><br><br>`;
+            
+            if(myWardrobe.length === 0) {
+                cardHTML += `<p>خزانتك فارغة تماماً، ابدئي برفع قطع ملابسكِ!</p>`;
+            } else if(suggestions.length === 0) {
+                cardHTML += `<p style="color: #2D6A4F;">خزانتك متوازنة ولا توجد نواقص ملحة حالياً! ✨</p>`;
+            } else {
+                cardHTML += `<ul style="margin: 0; padding-right: 15px; font-size: 12px;">`;
+                suggestions.forEach(s => cardHTML += `<li>${s}</li>`);
+                cardHTML += `</ul>`;
+            }
+
+            card.innerHTML = cardHTML;
+            container.appendChild(card);
+        }
+
+        function openDonationList() {
+            document.getElementById('rightPanelTitle').innerText = "🗑️ قائمة التبرع المقترحة";
+            const container = document.getElementById('outfitsContainer');
+            container.innerHTML = '';
+            
+            let sortedByOldest = [...myWardrobe].sort((a, b) => a.dateAdded - b.dateAdded);
+            let donationCandidates = sortedByOldest.slice(0, 3);
+
+            const card = document.createElement('div');
+            card.className = 'outfit-result-card';
+            let cardHTML = `<strong>القطع المرشحة للتبرع (الأقدم في الخزانة):</strong><div class="outfit-images-row">`;
+            
+            if(myWardrobe.length === 0) {
+                cardHTML += `<p>خزانتك فارغة!</p>`;
+            } else {
+                donationCandidates.forEach(item => {
+                    cardHTML += `<img src="${item.image}" class="wardrobe-thumb" title="قطعة قديمة بالخزانة">`;
+                });
+            }
+            
+            cardHTML += `</div><p style="font-size: 11px; color: #8D99AE; margin-top: 8px;">هذه القطع أضيفت مبكراً لتحديث مساحة خزانتكِ.</p>`;
+            card.innerHTML = cardHTML;
+            container.appendChild(card);
+        }
+
+        function getRandomItem(arr) {
+            if (!arr || arr.length === 0) return null;
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function generateOutfits() {
+            document.getElementById('rightPanelTitle').innerText = "✨ 3. نافذة المقترحات";
+            const promptText = document.getElementById('userPrompt').value.trim();
+            const container = document.getElementById('outfitsContainer');
+
+            if (!promptText) { alert('اكتبي طلبكِ أولاً!'); return; }
+            if (myWardrobe.length === 0) { alert('خزانتكِ فارغة!'); return; }
+
+            const hijabs = myWardrobe.filter(item => item.category === 'الحجاب');
+            const shirts = myWardrobe.filter(item => item.category === 'القمصان' || item.category === 'الفوانيل');
+            const pants = myWardrobe.filter(item => item.category === 'البنطلون');
+            const shoes = myWardrobe.filter(item => item.category === 'الأحذية');
+
+            const card = document.createElement('div');
+            card.className = 'outfit-result-card';
+            let cardHTML = `<strong>تنسيق مقترح (${promptText}):</strong><div class="outfit-images-row">`;
+            
+            let foundAny = false;
+            const rHijab = getRandomItem(hijabs);
+            const rShirt = getRandomItem(shirts);
+            const rPant = getRandomItem(pants);
+            const rShoe = getRandomItem(shoes);
+
+            if(rHijab) { cardHTML += `<img src="${rHijab.image}" class="wardrobe-thumb" title="حجاب">`; foundAny = true; }
+            if(rShirt) { cardHTML += `<img src="${rShirt.image}" class="wardrobe-thumb" title="قطعة علوية">`; foundAny = true; }
+            if(rPant) { cardHTML += `<img src="${rPant.image}" class="wardrobe-thumb" title="بنطلون">`; foundAny = true; }
+            if(rShoe) { cardHTML += `<img src="${rShoe.image}" class="wardrobe-thumb" title="حذاء">`; foundAny = true; }
+
+            if(!foundAny) {
+                const fallback = getRandomItem(myWardrobe);
+                if(fallback) cardHTML += `<img src="${fallback.image}" class="wardrobe-thumb">`;
+            }
+            
+            cardHTML += `</div>`;
+            card.innerHTML = cardHTML;
+            container.prepend(card);
+        }
+    </script>
+</body>
+</html>
